@@ -118,7 +118,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .sidebar-link {
   display: flex;
+  width: 100%;
   align-items: center;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
   gap: 11px;
   min-height: 34px;
   padding: 7px 10px;

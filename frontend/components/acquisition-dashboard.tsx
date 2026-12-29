@@ -119,6 +119,8 @@ export default function AcquisitionDashboard() {
     useState<ScoringConfiguration | null>(null);
   const [configurationLoading, setConfigurationLoading] =
     useState(false);
+  const [activeSidebarSection, setActiveSidebarSection] =
+    useState<'dashboard' | 'targets' | 'criteria'>('dashboard');
 
   /**
    * Retrieve companies and their existing histories.
@@ -331,9 +333,9 @@ export default function AcquisitionDashboard() {
     }
   }
 
-  async function handleShowConfiguration() {
+  async function handleShowConfiguration(forceOpen = false) {
     if (configuration) {
-      setShowConfiguration((current) => !current);
+      setShowConfiguration((current) => forceOpen || !current);
       return;
     }
 
@@ -355,6 +357,35 @@ export default function AcquisitionDashboard() {
     }
   }
 
+  function navigateToDashboard() {
+    setActiveSidebarSection('dashboard');
+    setShowConfiguration(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function navigateToTargets() {
+    setActiveSidebarSection('targets');
+    setShowConfiguration(false);
+    document.getElementById('acquisition-targets')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  }
+
+  function navigateToScoringCriteria() {
+    setActiveSidebarSection('criteria');
+    void handleShowConfiguration(true);
+  }
+
+  useEffect(() => {
+    if (activeSidebarSection === 'criteria' && showConfiguration) {
+      document.getElementById('scoring-criteria')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }
+  }, [activeSidebarSection, showConfiguration]);
+
   const selectedCompany = selectedRow?.company ?? null;
   const latestRun = selectedRow?.latestRun ?? null;
 
@@ -369,18 +400,34 @@ export default function AcquisitionDashboard() {
         </div>
 
         <nav className="sidebar-nav" aria-label="Navigation principale">
-          <div className="sidebar-link active">
+          <button
+            type="button"
+            className={`sidebar-link ${activeSidebarSection === 'dashboard' ? 'active' : ''}`}
+            onClick={navigateToDashboard}
+            aria-current={activeSidebarSection === 'dashboard' ? 'page' : undefined}
+          >
             <span aria-hidden="true">▦</span>
             Dashboard
-          </div>
-          <div className="sidebar-link">
+          </button>
+          <button
+            type="button"
+            className={`sidebar-link ${activeSidebarSection === 'targets' ? 'active' : ''}`}
+            onClick={navigateToTargets}
+            aria-current={activeSidebarSection === 'targets' ? 'page' : undefined}
+          >
             <span aria-hidden="true">◈</span>
             Acquisition targets
-          </div>
-          <div className="sidebar-link">
+          </button>
+          <button
+            type="button"
+            className={`sidebar-link ${activeSidebarSection === 'criteria' ? 'active' : ''}`}
+            onClick={navigateToScoringCriteria}
+            disabled={configurationLoading}
+            aria-current={activeSidebarSection === 'criteria' ? 'page' : undefined}
+          >
             <span aria-hidden="true">◎</span>
             Scoring criteria
-          </div>
+          </button>
         </nav>
 
         <div className="sidebar-footer">
@@ -530,7 +577,7 @@ export default function AcquisitionDashboard() {
 
             {/* Configuration panel */}
             {showConfiguration && configuration && (
-              <section className="configuration-panel">
+              <section id="scoring-criteria" className="configuration-panel">
                 <div>
                 <div className="flex items-center justify-between gap-3">
                   <div>
@@ -581,7 +628,7 @@ export default function AcquisitionDashboard() {
             )}
 
             {/* Companies table and company details */}
-            <section className="workspace-grid">
+            <section id="acquisition-targets" className="workspace-grid">
               {/* Company table */}
               <div className="company-table-panel">
                 <div className="table-panel-header">
