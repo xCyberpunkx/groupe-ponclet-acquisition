@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+backend/dist/
+frontend/.next/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Logs and local tooling
+*.log
+.DS_Store
+.vscode/
+.idea/

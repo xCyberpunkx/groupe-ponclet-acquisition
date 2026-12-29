@@ -1,0 +1,24 @@
+{
+  "name": "groupe-ponclet",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=backend",
+    "start:dev": "npm run start:dev --workspace=backend",
+    "start:debug": "npm run start:debug --workspace=backend",
+    "test": "npm run test --workspace=backend",
+    "test:e2e": "npm run test:e2e --workspace=backend",
+    "test:cov": "npm run test:cov --workspace=backend",
+    "lint": "npm run lint --workspace=backend",
+    "format": "npm run format --workspace=backend",
+    "import:companies": "npm run import:companies --workspace=backend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "build:frontend": "npm run build --workspace=frontend",
+    "start:frontend": "npm run start --workspace=frontend",
+    "typecheck:frontend": "npm run typecheck --workspace=frontend"
+  }
+}
