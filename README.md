@@ -154,13 +154,21 @@ The backend listens on port `3000`; the frontend listens on port `3001`. Docker 
 
 ## Environment configuration
 
-From the repository root, create the local environment file from the committed template:
+Create the local environment file from the committed template. The command is shown for both Windows PowerShell and macOS/Linux:
+
+**Windows PowerShell**
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Edit `.env` locally and replace `DB_PASSWORD` with a password of your choice. Keep the values aligned:
+**macOS / Linux**
+
+```sh
+cp .env.example .env
+```
+
+Edit `.env` locally and set `DB_PASSWORD` to a password of your choice. Keep the values aligned:
 
 ```dotenv
 DB_HOST=localhost
@@ -176,24 +184,24 @@ REGISTRY_SIMULATOR_MODE=failure
 
 ## Run the application
 
-### 1. Start PostgreSQL
+### First-time setup (once per database)
 
-From the repository root:
+Install the workspaces from the single root lockfile:
 
-```powershell
+```sh
+npm ci
+```
+
+Start PostgreSQL and wait until it is healthy:
+
+```sh
 docker compose up -d db
 docker compose ps
 ```
 
-The Compose service uses the persistent `postgres_data` volume. Do not use `docker compose down -v` as a routine stop command: the `-v` option deletes the database volume. To stop the container without deleting its data, use:
+Build the backend and apply the TypeORM migrations.
 
-```powershell
-docker compose stop db
-```
-
-### 2. Build the backend and apply migrations
-
-From the repository root:
+**Windows PowerShell**
 
 ```powershell
 npm run build
@@ -202,51 +210,65 @@ node --env-file=..\.env ..\node_modules\typeorm\cli.js migration:run -d .\dist\d
 Pop-Location
 ```
 
+**macOS / Linux**
+
+```sh
+npm run build
+(cd backend && node --env-file=../.env ../node_modules/typeorm/cli.js migration:run -d ./dist/database/data-source.js)
+```
+
 Migrations create the relational schema, seed the `Horus` and `Strong` entities, create their demo users, insert the five scoring criteria, and install the PostgreSQL trigger that protects score-run history. TypeORM schema synchronization is disabled.
 
-### 3. Import the original CSV once
+### Import the original CSV once (new, empty databases only)
 
-For a **new, empty database only**, import the original assignment dataset after migrations:
+After migrations, import the original assignment dataset:
 
-```powershell
+```sh
 npm run import:companies
 ```
 
-This command imports `backend/data/companies.csv`. It is intentionally explicit and is not idempotent: running it again against a database that already contains those SIRENs returns a duplicate conflict. The original five records in the demonstration database have already been imported; do **not** rerun this command against that database. Do not edit the original imported values to create test fixtures.
+This imports `backend/data/companies.csv`. It is intentionally explicit and is not idempotent: running it again against a database that already contains those SIRENs returns a duplicate conflict. The supplied demonstration database has already been imported; **do not rerun this command against an existing project database**. Do not edit the original imported values to create test fixtures.
 
 For an additional CSV file, use the authenticated `POST /companies/import` API endpoint described below. It checks that every row belongs to the authenticated demo user's entity.
 
-### 4. Start the backend
+### Start the application with one command
 
-Open a terminal at the repository root:
+After the one-time setup above, start PostgreSQL, the NestJS API, and the Next.js frontend together from the repository root:
 
-```powershell
-npm run start:dev
+```sh
+npm run dev
 ```
 
-The API is available at `http://localhost:3000`.
+This cross-platform command starts the Docker Compose PostgreSQL service, waits for its health check, and runs the backend and frontend development servers together. Open:
 
-### 5. Start the frontend
+- Dashboard: http://localhost:3001
+- API: http://localhost:3000
+- Swagger UI: http://localhost:3000/api/docs
 
-Open a second terminal at the repository root:
+Press `Ctrl+C` to stop the backend and frontend. PostgreSQL is intentionally left running, and its persistent volume is preserved. To stop PostgreSQL without deleting data:
 
-```powershell
+```sh
+docker compose stop db
+```
+
+**Do not use `docker compose down -v` as a routine stop command**: the `-v` option deletes the database volume.
+
+To run the services separately for debugging, use two terminals from the repository root:
+
+```sh
+npm run start:dev
 npm run dev:frontend
 ```
 
-The dashboard is available at `http://localhost:3001`.
+The backend production start script is available in the backend workspace as `start:prod`. For production builds, run:
 
-To use a different backend address with the Next.js rewrite, set `BACKEND_URL` in the environment before starting or building the frontend. The default is `http://localhost:3000`.
-
-For production builds, run:
-
-```powershell
+```sh
 npm run build
 npm run build:frontend
 npm run start:frontend
 ```
 
-The backend production start script is available in the backend workspace as `start:prod`.
+The frontend rewrite uses `BACKEND_URL` when set; otherwise it defaults to `http://localhost:3000`.
 
 ## Demo users and authorization
 
@@ -337,7 +359,7 @@ The layout uses a compact light interface with white panels, subtle borders, cha
 
 Run these commands from the repository root:
 
-```powershell
+```sh
 npm run build
 npm run build:frontend
 npm run typecheck:frontend
@@ -348,7 +370,7 @@ npm audit
 
 Additional available commands:
 
-```powershell
+```sh
 npm run lint
 npm run test:cov
 ```
